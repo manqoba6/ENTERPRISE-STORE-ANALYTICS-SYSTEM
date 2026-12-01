@@ -24,19 +24,7 @@ The React frontend is next.
 The password lives in `.env`, which both `docker compose` and the Spring Boot app read, so it is never written into a committed file.
 If you started the database before setting the password, PostgreSQL keeps the old one inside its Docker volume. Reset it with `docker compose down -v` (this deletes the local data) and `docker compose up -d`.
 
-## Run it
 
-```bash
-docker compose up -d                              # PostgreSQL on localhost:5432
-SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run    # dev profile supplies a JWT secret and a bootstrap admin
-```
-
-The dev profile creates a Platform Administrator on first start: `admin@local.test` / `ChangeMe123!`.
-Swagger UI: <http://localhost:8080/swagger-ui.html> · Health: <http://localhost:8080/actuator/health>
-
-For anything other than local development, set these environment variables instead of using the dev profile:
-`JWT_SECRET` (32+ characters), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `PLATFORM_ADMIN_EMAIL`, `PLATFORM_ADMIN_PASSWORD`.
-The application refuses to start without a valid `JWT_SECRET`.
 
 ## Try it
 
@@ -54,31 +42,6 @@ curl -s localhost:8080/api/enterprises -H "Authorization: Bearer $TOKEN" -H 'Con
 # 3. Log in as that enterprise administrator and read your own enterprise
 ```
 
-## Run the tests
-
-```bash
-mvn test        # JwtServiceTest runs anywhere; the integration tests share one PostgreSQL container via Testcontainers (Docker required)
-```
-
-## Run everything in containers
-
-```bash
-cp .env.example .env        # then fill in JWT_SECRET (32+ random characters), PLATFORM_ADMIN_EMAIL/PASSWORD, CORS_ALLOWED_ORIGINS
-docker compose --profile full up --build
-```
-
-The `full` profile builds the image from the `Dockerfile` (multi-stage, runs as a non-root user) and starts the API with the `prod` profile next to PostgreSQL. A plain `docker compose up -d` still starts only the database for local development.
-GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify`, including the Testcontainers integration tests, on every push and pull request, and checks that the Docker image builds. Dependabot is set up for Maven, Docker and Actions updates.
-
-## Before going live
-
-1. Set `JWT_SECRET` (32+ random characters), database credentials, and the first `PLATFORM_ADMIN_*` credentials from a secret store, never from the repository. Remove the bootstrap credentials after the first start.
-2. Provide a real `PasswordResetNotifier` (email) and set `PASSWORD_RESET_URL` to your frontend.
-3. Set `CORS_ALLOWED_ORIGINS` to your frontend's origin only.
-4. Terminate HTTPS in front of the API (reverse proxy or platform load balancer). If the proxy is yours, set `FORWARD_HEADERS_STRATEGY=native` so audit entries and rate limits see real client IPs.
-5. Back up the PostgreSQL database and test a restore. Run the application with a database user that cannot alter the schema once Flyway has migrated (or run migrations from a separate user).
-6. Decide an audit-log retention period. The table is append-only by design, so purging needs a deliberate, privileged database operation.
-7. Run `mvn test` and read the integration test results before the first deployment.
 
 ## Endpoints (so far)
 
