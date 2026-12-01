@@ -1,0 +1,12 @@
+# Local development only. Never reuse these values outside your machine.
+app:
+  jwt:
+    secret: dev-only-secret-change-me-0123456789-abcdefghij
+  bootstrap:
+    platform-admin:
+      email: admin@local.test
+      password: ChangeMe123!
+  security:
+    log-reset-tokens: true
+    cors:
+      allowed-origins: http://localhost:5173,http://localhost:3000

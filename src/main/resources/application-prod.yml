@@ -1,0 +1,33 @@
+# Production profile. Secrets must come from the environment: JWT_SECRET, DB_URL, DB_USERNAME, DB_PASSWORD,
+# PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD (only needed for the very first start).
+spring:
+  jpa:
+    show-sql: false
+
+springdoc:
+  api-docs:
+    enabled: false          # no public API documentation in production
+  swagger-ui:
+    enabled: false
+
+server:
+  # Set FORWARD_HEADERS_STRATEGY=native only when the app runs behind a reverse proxy you control, so that the
+  # client IP in the audit log and rate limiter is the real one and not the proxy's.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  shutdown: graceful
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true       # /actuator/health/liveness and /actuator/health/readiness for orchestrators
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    com.storeanalytics: INFO

@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: store-trend-analytics
+  config:
+    import: optional:file:./.env[.properties]   # lets a local .env file (git-ignored) supply DB_PASSWORD and other settings
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/store_analytics}
+    username: ${DB_USERNAME:store_app}
+    password: ${DB_PASSWORD:Manqoba6}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # schema is owned by Flyway, Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:required, at least 32 characters; the app refuses to start without it}        # required, at least 32 characters; the app refuses to start without it
+    expiration: PT15M             # access token lifetime; the refresh token obtains the next one
+  security:
+    refresh-token-expiration: P7D
+    password-reset-expiration: PT30M
+    password-reset-url: ${PASSWORD_RESET_URL:http://localhost:5173/reset-password}
+    log-reset-tokens: false       # development only: writes reset links to the log instead of sending email
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:}     # comma-separated browser origins; empty blocks all cross-origin calls
+    login:
+      max-failures-per-email: 5
+      max-failures-per-ip: 30
+      window: PT15M
+  sales:
+    tax-rate: 0.15            # VAT added on top of tax-exclusive selling prices
+  analytics:
+    zone: Africa/Johannesburg    # calendar used to group sales into days, weeks and months
+  imports:
+    default-zone: Africa/Johannesburg   # zone for dates without an offset in CSV files
+    max-rows: 5000
+  bootstrap:
+    platform-admin:
+      full-name: Platform Administrator
+      email: ${PLATFORM_ADMIN_EMAIL:}
+      password: ${PLATFORM_ADMIN_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
